@@ -1,0 +1,28 @@
+{
+    "name": "git-patcher-monorepo",
+    "private": true,
+    "version": "0.0.1",
+    "description": "Isolated multi-project git diff/patch generator and applier, CLI + Web UI",
+    "author": {
+        "name": "Anand Pilania",
+        "email": "pilaniaanand@gmail.com"
+    },
+    "workspaces": [
+        "packages/core",
+        "packages/cli",
+        "packages/server",
+        "packages/ui"
+    ],
+    "scripts": {
+        "build": "npm run build --workspace=@git-patcher/ui",
+        "dev": "concurrently -n server,ui -c blue,green \"npm run dev --workspace=@git-patcher/server\" \"npm run dev --workspace=@git-patcher/ui\"",
+        "dev:ui": "npm run dev --workspace=@git-patcher/ui",
+        "dev:server": "npm run dev --workspace=@git-patcher/server",
+        "bundle": "node packages/cli/scripts/bundle-vendor.js",
+        "cli": "node packages/cli/src/cli.js"
+    },
+    "license": "MIT",
+    "devDependencies": {
+        "concurrently": "^10.0.4"
+    }
+}

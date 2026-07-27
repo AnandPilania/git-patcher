@@ -1,0 +1,19 @@
+{
+    "name": "@git-patcher/core",
+    "version": "0.0.1",
+    "description": "Core engine for git-patcher: project isolation, diff/patch generation and application",
+    "author": {
+        "name": "Anand Pilania",
+        "email": "pilaniaanand@gmail.com"
+    },
+    "type": "module",
+    "main": "src/index.js",
+    "exports": {
+        ".": "./src/index.js"
+    },
+    "dependencies": {
+        "simple-git": "^3.27.0",
+        "nanoid": "^5.0.9"
+    },
+    "license": "MIT"
+}

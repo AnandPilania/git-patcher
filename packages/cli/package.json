@@ -1,0 +1,33 @@
+{
+    "name": "git-patcher",
+    "version": "0.0.1",
+    "description": "Isolated multi-project git diff/patch generator and applier — CLI + Web UI",
+    "author": {
+        "name": "Anand Pilania",
+        "email": "pilaniaanand@gmail.com"
+    },
+    "type": "module",
+    "bin": {
+        "git-patcher": "./src/cli.js"
+    },
+    "files": [
+        "src",
+        "vendor"
+    ],
+    "scripts": {
+        "prepack": "node scripts/bundle-vendor.js"
+    },
+    "dependencies": {
+        "chalk": "^5.3.0",
+        "cli-table3": "^0.6.5",
+        "commander": "^12.1.0",
+        "cors": "^2.8.5",
+        "express": "^4.21.2",
+        "inquirer": "^14.0.2",
+        "nanoid": "^5.0.9",
+        "open": "^10.1.0",
+        "ora": "^8.1.1",
+        "simple-git": "^3.27.0"
+    },
+    "license": "MIT"
+}
