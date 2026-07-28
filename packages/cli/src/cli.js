@@ -10,6 +10,7 @@ import { registerApplyCommand } from './commands/apply.js';
 import { registerPatchesCommands } from './commands/patches.js';
 import { registerStatusCommand } from './commands/status.js';
 import { registerUiCommand } from './commands/ui.js';
+import { registerWatchCommand } from './commands/watch.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
@@ -27,5 +28,6 @@ registerApplyCommand(program);
 registerPatchesCommands(program);
 registerStatusCommand(program);
 registerUiCommand(program);
+registerWatchCommand(program);
 
 program.parseAsync(process.argv);

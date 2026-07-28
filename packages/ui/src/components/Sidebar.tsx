@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
-import { FolderGit2, Plus, GitBranch } from 'lucide-react'
+import { FolderGit2, Plus, GitBranch, Settings } from 'lucide-react'
 import type { Project } from '@/types'
 
 interface SidebarProps {
@@ -9,10 +9,18 @@ interface SidebarProps {
   activeProjectId: string | null
   onSelect: (id: string) => void
   onAddProject: () => void
+  onOpenSettings: () => void
   loading: boolean
 }
 
-export function Sidebar({ projects, activeProjectId, onSelect, onAddProject, loading }: SidebarProps) {
+export function Sidebar({
+  projects,
+  activeProjectId,
+  onSelect,
+  onAddProject,
+  onOpenSettings,
+  loading,
+}: SidebarProps) {
   return (
     <div className="flex flex-col h-full border-r bg-card/40 w-64 shrink-0">
       <div className="flex items-center gap-2 px-4 h-14 border-b shrink-0">
@@ -61,6 +69,16 @@ export function Sidebar({ projects, activeProjectId, onSelect, onAddProject, loa
           ))}
         </div>
       </ScrollArea>
+
+      <div className="border-t p-2 shrink-0">
+        <button
+          onClick={onOpenSettings}
+          className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        >
+          <Settings className="h-3.5 w-3.5" />
+          Settings
+        </button>
+      </div>
     </div>
   )
 }

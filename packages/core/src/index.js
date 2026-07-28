@@ -15,6 +15,12 @@ export {
   applyPatch,
   getFileDiffStat,
   getCurrentBranch,
+  getCommitSha,
+  checkApplyPreflight,
+  checkBaseCompatibility,
+  listRefs,
+  getConflictDetails,
+  resolveConflict,
 } from './gitEngine.js';
 
 export {
@@ -23,6 +29,10 @@ export {
   getPatchText,
   deletePatch,
   markApplied,
+  updatePatchMeta,
+  copyPatchToProject,
+  exportPatchBundle,
+  importPatchBundle,
 } from './patchManager.js';
 
 export {

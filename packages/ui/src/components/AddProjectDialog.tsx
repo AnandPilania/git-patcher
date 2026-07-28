@@ -12,10 +12,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Badge } from '@/components/ui/badge'
-import { Folder, FolderGit2, ArrowUp, Loader2, HardDrive } from 'lucide-react'
+import { Folder, FolderGit2, ArrowUp, Loader2, HardDrive, ArrowRight } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useToast } from '@/components/ui/toast'
-import type { BrowseResult, RootEntry } from '@/types'
+import type { BrowseResult, FsRoot } from '@/types'
 
 interface AddProjectDialogProps {
   open: boolean
@@ -25,20 +25,27 @@ interface AddProjectDialogProps {
 
 export function AddProjectDialog({ open, onOpenChange, onRegistered }: AddProjectDialogProps) {
   const [browse, setBrowse] = useState<BrowseResult | null>(null)
+  const [roots, setRoots] = useState<FsRoot[]>([])
   const [loading, setLoading] = useState(false)
   const [registering, setRegistering] = useState(false)
   const [name, setName] = useState('')
+  const [pathDraft, setPathDraft] = useState('')
   const { toast } = useToast()
 
-  const [roots, setRoots] = useState<RootEntry[]>([])
+  useEffect(() => {
+    if (open) {
+      setName('')
+      loadDir(undefined)
+      api
+        .getRoots()
+        .then(({ roots }) => setRoots(roots))
+        .catch(() => setRoots([]))
+    }
+  }, [open])
 
-useEffect(() => {
-  if (open) {
-    setName('')
-    loadDir(undefined)
-    api.listRoots().then((r) => setRoots(r.roots)).catch(() => setRoots([]))
-  }
-}, [open])
+  useEffect(() => {
+    if (browse?.current) setPathDraft(browse.current)
+  }, [browse?.current])
 
   async function loadDir(path?: string) {
     setLoading(true)
@@ -54,6 +61,10 @@ useEffect(() => {
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleGoToPath() {
+    if (pathDraft.trim()) loadDir(pathDraft.trim())
   }
 
   async function handleRegister() {
@@ -81,11 +92,41 @@ useEffect(() => {
         <DialogHeader>
           <DialogTitle>Add project</DialogTitle>
           <DialogDescription>
-            Pick a git repository folder to register as an isolated project.
+            Pick a git repository folder to register as an isolated project. This can be anywhere on
+            disk — a home folder, another drive, or a mounted USB.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
+          {roots.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {roots.map((r) => (
+                <button
+                  key={r.path}
+                  onClick={() => loadDir(r.path)}
+                  className="flex items-center gap-1 px-2 py-1 rounded-md border text-xs hover:bg-accent"
+                  title={r.path}
+                >
+                  <HardDrive className="h-3 w-3 text-muted-foreground" />
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5">
+            <Input
+              value={pathDraft}
+              onChange={(e) => setPathDraft(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleGoToPath()}
+              placeholder="Type or paste an exact path..."
+              className="h-8 text-xs font-mono"
+            />
+            <Button size="sm" variant="outline" className="h-8 shrink-0" onClick={handleGoToPath}>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+
           <div className="flex items-center justify-between gap-2">
             <code className="text-xs bg-muted px-2 py-1 rounded truncate flex-1">
               {browse?.current || '...'}
@@ -95,56 +136,36 @@ useEffect(() => {
 
           <ScrollArea className="h-56 rounded-md border">
             <div className="p-1">
-                {browse?.parent && (
+              {browse?.parent && (
                 <button
-                    onClick={() => loadDir(browse.parent!)}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent text-left"
+                  onClick={() => loadDir(browse.parent!)}
+                  className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent text-left"
                 >
-                    <ArrowUp className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-muted-foreground">..</span>
+                  <ArrowUp className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-muted-foreground">..</span>
                 </button>
-                )}
-
-                {roots.length > 1 && (
-                <button
-                    onClick={() => setBrowse(null)}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent text-left"
-                >
-                    <HardDrive className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-muted-foreground">This PC</span>
-                </button>
-                )}
-
-                {!browse && roots.length > 1 &&
-                roots.map((root) => (
-                    <button
-                    key={root.path}
-                    onClick={() => loadDir(root.path)}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent text-left"
-                    >
-                    <HardDrive className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="truncate">{root.label}</span>
-                    </button>
-                ))}
-
-                {loading && (
+              )}
+              {loading && (
                 <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                 </div>
-                )}
-                {!loading &&
+              )}
+              {!loading &&
                 browse?.directories.map((dir) => (
-                    <button
+                  <button
                     key={dir}
                     onClick={() => loadDir(`${browse.current}/${dir}`)}
                     className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-accent text-left"
-                    >
+                  >
                     <Folder className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="truncate">{dir}</span>
-                    </button>
+                  </button>
                 ))}
+              {!loading && browse && browse.directories.length === 0 && !browse.parent && (
+                <div className="text-xs text-muted-foreground text-center py-6">No subdirectories</div>
+              )}
             </div>
-            </ScrollArea>
+          </ScrollArea>
 
           <div className="space-y-1.5">
             <Label htmlFor="project-name">Display name (optional)</Label>
