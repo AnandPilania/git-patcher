@@ -1,23 +1,23 @@
 {
-    "name": "@git-patcher/server",
-    "version": "0.0.1",
-    "description": "Local HTTP API server for git-patcher UI",
-    "author": {
-        "name": "Anand Pilania",
-        "email": "pilaniaanand@gmail.com"
-    },
-    "type": "module",
-    "main": "src/index.js",
-    "exports": {
-        ".": "./src/index.js"
-    },
-    "scripts": {
-        "dev": "node src/devServer.js"
-    },
-    "dependencies": {
-        "@git-patcher/core": "*",
-        "express": "^4.21.2",
-        "cors": "^2.8.5"
-    },
-    "license": "MIT"
+  "name": "@git-patcher/server",
+  "version": "0.0.1",
+  "description": "Local HTTP API server for git-patcher UI",
+  "author": {
+    "name": "Anand Pilania",
+    "email": "pilaniaanand@gmail.com"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "dev": "node src/devServer.js"
+  },
+  "dependencies": {
+    "@git-patcher/core": "*",
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  },
+  "license": "MIT"
 }

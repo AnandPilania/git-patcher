@@ -11,6 +11,10 @@ import { registerPatchesCommands } from './commands/patches.js';
 import { registerStatusCommand } from './commands/status.js';
 import { registerUiCommand } from './commands/ui.js';
 import { registerWatchCommand } from './commands/watch.js';
+import { registerStashCommands } from './commands/stash.js';
+import { registerLogCommand } from './commands/log.js';
+import { registerBlameCommand } from './commands/blame.js';
+import { registerStageCommand } from './commands/stage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
@@ -29,5 +33,9 @@ registerPatchesCommands(program);
 registerStatusCommand(program);
 registerUiCommand(program);
 registerWatchCommand(program);
+registerStashCommands(program);
+registerLogCommand(program);
+registerBlameCommand(program);
+registerStageCommand(program);
 
 program.parseAsync(process.argv);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -6,83 +6,85 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Badge } from '@/components/ui/badge'
-import { Folder, FolderGit2, ArrowUp, Loader2, HardDrive, ArrowRight } from 'lucide-react'
-import { api } from '@/lib/api'
-import { useToast } from '@/components/ui/toast'
-import type { BrowseResult, FsRoot } from '@/types'
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { Folder, FolderGit2, ArrowUp, Loader2, HardDrive, ArrowRight } from 'lucide-react';
+import { api } from '@/lib/api';
+import { useToast } from '@/components/ui/toast';
+import type { BrowseResult, FsRoot } from '@/types';
 
 interface AddProjectDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onRegistered: () => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onRegistered: () => void;
 }
 
 export function AddProjectDialog({ open, onOpenChange, onRegistered }: AddProjectDialogProps) {
-  const [browse, setBrowse] = useState<BrowseResult | null>(null)
-  const [roots, setRoots] = useState<FsRoot[]>([])
-  const [loading, setLoading] = useState(false)
-  const [registering, setRegistering] = useState(false)
-  const [name, setName] = useState('')
-  const [pathDraft, setPathDraft] = useState('')
-  const { toast } = useToast()
+  const [browse, setBrowse] = useState<BrowseResult | null>(null);
+  const [roots, setRoots] = useState<FsRoot[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [name, setName] = useState('');
+  const [pathDraft, setPathDraft] = useState('');
+  const { toast } = useToast();
 
   useEffect(() => {
     if (open) {
-      setName('')
-      loadDir(undefined)
+      setName('');
+      loadDir(undefined);
       api
         .getRoots()
         .then(({ roots }) => setRoots(roots))
-        .catch(() => setRoots([]))
+        .catch(() => setRoots([]));
     }
-  }, [open])
+    // eslint-disable-next-line exhaustive-deps
+  }, [open]);
 
   useEffect(() => {
-    if (browse?.current) setPathDraft(browse.current)
-  }, [browse?.current])
+    if (browse?.current) setPathDraft(browse.current);
+    // eslint-disable-next-line exhaustive-deps
+  }, [browse?.current]);
 
   async function loadDir(path?: string) {
-    setLoading(true)
+    setLoading(true);
     try {
-      const result = await api.browse(path)
-      setBrowse(result)
+      const result = await api.browse(path);
+      setBrowse(result);
     } catch (err) {
       toast({
         title: 'Could not browse directory',
         description: err instanceof Error ? err.message : String(err),
         variant: 'destructive',
-      })
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   function handleGoToPath() {
-    if (pathDraft.trim()) loadDir(pathDraft.trim())
+    if (pathDraft.trim()) loadDir(pathDraft.trim());
   }
 
   async function handleRegister() {
-    if (!browse) return
-    setRegistering(true)
+    if (!browse) return;
+    setRegistering(true);
     try {
-      await api.registerProject(browse.current, name.trim() || undefined)
-      toast({ title: 'Project registered', description: browse.current, variant: 'success' })
-      onRegistered()
-      onOpenChange(false)
+      await api.registerProject(browse.current, name.trim() || undefined);
+      toast({ title: 'Project registered', description: browse.current, variant: 'success' });
+      onRegistered();
+      onOpenChange(false);
     } catch (err) {
       toast({
         title: 'Failed to register project',
         description: err instanceof Error ? err.message : String(err),
         variant: 'destructive',
-      })
+      });
     } finally {
-      setRegistering(false)
+      setRegistering(false);
     }
   }
 
@@ -162,7 +164,9 @@ export function AddProjectDialog({ open, onOpenChange, onRegistered }: AddProjec
                   </button>
                 ))}
               {!loading && browse && browse.directories.length === 0 && !browse.parent && (
-                <div className="text-xs text-muted-foreground text-center py-6">No subdirectories</div>
+                <div className="text-xs text-muted-foreground text-center py-6">
+                  No subdirectories
+                </div>
               )}
             </div>
           </ScrollArea>
@@ -196,5 +200,5 @@ export function AddProjectDialog({ open, onOpenChange, onRegistered }: AddProjec
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,15 +1,15 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const SHORTCUTS: Array<[string, string]> = [
   ['g', 'Generate patch from selected files'],
   ['a', 'Apply the current patch'],
   ['s', 'Save the current patch'],
   ['?', 'Show this help'],
-]
+];
 
 interface ShortcutsHelpProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
@@ -34,5 +34,5 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
         </p>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

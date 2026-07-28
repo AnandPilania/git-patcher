@@ -11,18 +11,18 @@ const packagesRoot = path.resolve(cliRoot, '..');
 const vendorDir = path.join(cliRoot, 'vendor');
 
 function rmrf(p) {
-    fs.rmSync(p, { recursive: true, force: true });
+  fs.rmSync(p, { recursive: true, force: true });
 }
 
 function copyDir(src, dest) {
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-        if (entry.name === 'node_modules') continue;
-        const s = path.join(src, entry.name);
-        const d = path.join(dest, entry.name);
-        if (entry.isDirectory()) copyDir(s, d);
-        else fs.copyFileSync(s, d);
-    }
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue;
+    const s = path.join(src, entry.name);
+    const d = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
 }
 
 console.log('[bundle-vendor] Cleaning vendor directory...');
@@ -37,47 +37,50 @@ copyDir(path.join(packagesRoot, 'server', 'src'), path.join(vendorDir, 'server')
 
 console.log('[bundle-vendor] Building UI for production...');
 try {
-    execSync('npm run build', { cwd: path.join(packagesRoot, 'ui'), stdio: 'inherit' });
+  execSync('npm run build', { cwd: path.join(packagesRoot, 'ui'), stdio: 'inherit' });
 } catch (err) {
-    console.warn('[bundle-vendor] UI build failed or skipped:', err.message);
+  console.warn('[bundle-vendor] UI build failed or skipped:', err.message);
 }
 
 const uiDist = path.join(packagesRoot, 'ui', 'dist');
 if (fs.existsSync(uiDist)) {
-    console.log('[bundle-vendor] Vendoring built UI (dist)...');
-    copyDir(uiDist, path.join(vendorDir, 'ui-dist'));
+  console.log('[bundle-vendor] Vendoring built UI (dist)...');
+  copyDir(uiDist, path.join(vendorDir, 'ui-dist'));
 } else {
-    console.warn('[bundle-vendor] No UI dist found, `git-patcher ui` will only serve the API.');
+  console.warn('[bundle-vendor] No UI dist found, `git-patcher ui` will only serve the API.');
 }
 
 const vendoredAppPath = path.join(vendorDir, 'server', 'app.js');
 let appSource = fs.readFileSync(vendoredAppPath, 'utf8');
 appSource = appSource.replace(
-    "path.resolve(__dirname, '..', '..', 'ui', 'dist')",
-    "path.resolve(__dirname, '..', 'ui-dist')"
+  "path.resolve(__dirname, '..', '..', 'ui', 'dist')",
+  "path.resolve(__dirname, '..', 'ui-dist')"
 );
 fs.writeFileSync(vendoredAppPath, appSource, 'utf8');
 
 const vendoredServerFiles = walk(path.join(vendorDir, 'server'));
 for (const file of vendoredServerFiles) {
-    if (!file.endsWith('.js')) continue;
-    let src = fs.readFileSync(file, 'utf8');
-    if (src.includes('@git-patcher/core')) {
-        const depth = path.relative(path.join(vendorDir, 'server'), path.dirname(file)).split(path.sep).filter(Boolean).length;
-        const rel = '../'.repeat(depth + 1) + 'core/index.js';
-        src = src.replaceAll('@git-patcher/core', rel);
-        fs.writeFileSync(file, src, 'utf8');
-    }
+  if (!file.endsWith('.js')) continue;
+  let src = fs.readFileSync(file, 'utf8');
+  if (src.includes('@git-patcher/core')) {
+    const depth = path
+      .relative(path.join(vendorDir, 'server'), path.dirname(file))
+      .split(path.sep)
+      .filter(Boolean).length;
+    const rel = '../'.repeat(depth + 1) + 'core/index.js';
+    src = src.replaceAll('@git-patcher/core', rel);
+    fs.writeFileSync(file, src, 'utf8');
+  }
 }
 
 function walk(dir) {
-    const out = [];
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const p = path.join(dir, entry.name);
-        if (entry.isDirectory()) out.push(...walk(p));
-        else out.push(p);
-    }
-    return out;
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(p));
+    else out.push(p);
+  }
+  return out;
 }
 
 console.log('[bundle-vendor] Done.');

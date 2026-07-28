@@ -1,34 +1,38 @@
-import { useEffect, useState } from 'react'
-import { Sidebar } from '@/components/Sidebar'
-import { Workspace } from '@/components/Workspace'
-import { AddProjectDialog } from '@/components/AddProjectDialog'
-import { SettingsDialog } from '@/components/SettingsDialog'
-import { ToastProvider } from '@/components/ui/toast'
-import { useProjects } from '@/hooks/useProjects'
-import { useSettings } from '@/hooks/useSettings'
-import { GitBranch, FolderPlus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useEffect, useState } from 'react';
+import { Sidebar } from '@/components/Sidebar';
+import { Workspace } from '@/components/Workspace';
+import { AddProjectDialog } from '@/components/AddProjectDialog';
+import { SettingsDialog } from '@/components/SettingsDialog';
+import { GlobalSearchDialog } from '@/components/GlobalSearchDialog';
+import { MultiRepoDialog } from '@/components/MultiRepoDialog';
+import { ToastProvider } from '@/components/ui/toast';
+import { useProjects } from '@/hooks/useProjects';
+import { useSettings } from '@/hooks/useSettings';
+import { GitBranch, FolderPlus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 function AppInner() {
-  const { projects, loading, refresh } = useProjects()
-  const { settings, update: updateSettings } = useSettings()
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [addOpen, setAddOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const { projects, loading, refresh } = useProjects();
+  const { settings, update: updateSettings } = useSettings();
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [multiRepoOpen, setMultiRepoOpen] = useState(false);
 
-  const activeProject = projects.find((p) => p.id === activeId) || null
+  const activeProject = projects.find((p) => p.id === activeId) || null;
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', settings.theme === 'dark')
-  }, [settings.theme])
+    document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+  }, [settings.theme]);
 
   function handleRegistered() {
-    refresh()
+    refresh();
   }
 
   function handleProjectRemoved() {
-    setActiveId(null)
-    refresh()
+    setActiveId(null);
+    refresh();
   }
 
   return (
@@ -39,6 +43,8 @@ function AppInner() {
         onSelect={setActiveId}
         onAddProject={() => setAddOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenMultiRepo={() => setMultiRepoOpen(true)}
         loading={loading}
       />
 
@@ -75,8 +81,14 @@ function AppInner() {
         settings={settings}
         onUpdate={updateSettings}
       />
+      <GlobalSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onSelectProject={(id) => setActiveId(id)}
+      />
+      <MultiRepoDialog open={multiRepoOpen} onOpenChange={setMultiRepoOpen} projects={projects} />
     </div>
-  )
+  );
 }
 
 function App() {
@@ -84,7 +96,7 @@ function App() {
     <ToastProvider>
       <AppInner />
     </ToastProvider>
-  )
+  );
 }
 
-export default App
+export default App;

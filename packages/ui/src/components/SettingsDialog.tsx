@@ -1,35 +1,35 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { KeyRound, Sun, Moon } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import type { Settings } from '@/hooks/useSettings'
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { KeyRound, Sun, Moon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import type { Settings } from '@/hooks/useSettings';
 
 interface SettingsDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  settings: Settings
-  onUpdate: (patch: Partial<Settings>) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  settings: Settings;
+  onUpdate: (patch: Partial<Settings>) => void;
 }
 
 export function SettingsDialog({ open, onOpenChange, settings, onUpdate }: SettingsDialogProps) {
-  const [tokenDraft, setTokenDraft] = useState(settings.githubToken)
+  const [tokenDraft, setTokenDraft] = useState(settings.githubToken);
 
   useEffect(() => {
-    if (open) setTokenDraft(settings.githubToken)
-  }, [open, settings.githubToken])
+    if (open) setTokenDraft(settings.githubToken);
+  }, [open, settings.githubToken]);
 
   function save() {
-    onUpdate({ githubToken: tokenDraft.trim() })
-    onOpenChange(false)
+    onUpdate({ githubToken: tokenDraft.trim() });
+    onOpenChange(false);
   }
 
   return (
@@ -41,7 +41,9 @@ export function SettingsDialog({ open, onOpenChange, settings, onUpdate }: Setti
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Appearance</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+              Appearance
+            </Label>
             <div className="flex gap-2">
               <button
                 onClick={() => onUpdate({ theme: 'dark' })}
@@ -65,7 +67,10 @@ export function SettingsDialog({ open, onOpenChange, settings, onUpdate }: Setti
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="gh-token" className="text-xs text-muted-foreground uppercase tracking-wider">
+            <Label
+              htmlFor="gh-token"
+              className="text-xs text-muted-foreground uppercase tracking-wider"
+            >
               GitHub personal access token
             </Label>
             <div className="relative">
@@ -96,5 +101,5 @@ export function SettingsDialog({ open, onOpenChange, settings, onUpdate }: Setti
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

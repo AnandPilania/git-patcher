@@ -3,12 +3,6 @@ import { getProject, getPatchText } from '@git-patcher/core';
 
 export const gistRouter = Router();
 
-/**
- * Create a GitHub gist from a saved patch. The GitHub personal access
- * token is supplied per-request by the client (kept in the browser's
- * settings, never persisted server-side) so this server never stores a
- * credential capable of acting on the user's GitHub account.
- */
 gistRouter.post('/:id/saved/:patchId/gist', async (req, res, next) => {
   try {
     await getProject(req.params.id);

@@ -1,16 +1,18 @@
-import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { cn } from '@/lib/utils'
-import { FolderGit2, Plus, GitBranch, Settings } from 'lucide-react'
-import type { Project } from '@/types'
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
+import { FolderGit2, Plus, GitBranch, Settings, Search, Layers } from 'lucide-react';
+import type { Project } from '@/types';
 
 interface SidebarProps {
-  projects: Project[]
-  activeProjectId: string | null
-  onSelect: (id: string) => void
-  onAddProject: () => void
-  onOpenSettings: () => void
-  loading: boolean
+  projects: Project[];
+  activeProjectId: string | null;
+  onSelect: (id: string) => void;
+  onAddProject: () => void;
+  onOpenSettings: () => void;
+  onOpenSearch: () => void;
+  onOpenMultiRepo: () => void;
+  loading: boolean;
 }
 
 export function Sidebar({
@@ -19,6 +21,8 @@ export function Sidebar({
   onSelect,
   onAddProject,
   onOpenSettings,
+  onOpenSearch,
+  onOpenMultiRepo,
   loading,
 }: SidebarProps) {
   return (
@@ -28,7 +32,24 @@ export function Sidebar({
         <span className="font-semibold text-sm tracking-tight">Git Patcher</span>
       </div>
 
-      <div className="px-3 pt-3 pb-1 flex items-center justify-between">
+      <div className="flex flex-col gap-0.5 px-2 pt-2 shrink-0">
+        <button
+          onClick={onOpenSearch}
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        >
+          <Search className="h-3.5 w-3.5" />
+          Search all patches
+        </button>
+        <button
+          onClick={onOpenMultiRepo}
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        >
+          <Layers className="h-3.5 w-3.5" />
+          Multi-repo patches
+        </button>
+      </div>
+
+      <div className="px-3 pt-2 pb-1 flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
           Projects
         </span>
@@ -63,7 +84,9 @@ export function Sidebar({
               />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{p.name}</div>
-                <div className="truncate text-[10px] text-muted-foreground/70 font-mono">{p.path}</div>
+                <div className="truncate text-[10px] text-muted-foreground/70 font-mono">
+                  {p.path}
+                </div>
               </div>
             </button>
           ))}
@@ -80,5 +103,5 @@ export function Sidebar({
         </button>
       </div>
     </div>
-  )
+  );
 }

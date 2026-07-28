@@ -1,19 +1,14 @@
-import React from 'react'
-import { parseUnifiedDiff, diffFileStats, type DiffFile } from '@/lib/diffParser'
-import { cn } from '@/lib/utils'
-import { FilePlus, FileMinus, FileEdit } from 'lucide-react'
-import { Checkbox } from '@/components/ui/checkbox'
+import React from 'react';
+import { parseUnifiedDiff, diffFileStats, type DiffFile } from '@/lib/diffParser';
+import { cn } from '@/lib/utils';
+import { FilePlus, FileMinus, FileEdit } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface DiffViewerProps {
-  patchText: string
-  className?: string
-  /**
-   * When provided, renders a checkbox per hunk and reports selection
-   * changes here instead of just displaying the diff read-only. Hunk ids
-   * are `${fileIndex}:${hunkIndexInFile}` (see DiffFile.hunks in diffParser).
-   */
-  selectedHunkIds?: Set<string>
-  onHunkSelectionChange?: (next: Set<string>) => void
+  patchText: string;
+  className?: string;
+  selectedHunkIds?: Set<string>;
+  onHunkSelectionChange?: (next: Set<string>) => void;
 }
 
 export function DiffViewer({
@@ -22,51 +17,53 @@ export function DiffViewer({
   selectedHunkIds,
   onHunkSelectionChange,
 }: DiffViewerProps) {
-  const files = parseUnifiedDiff(patchText)
-  const selectable = !!onHunkSelectionChange
+  const files = parseUnifiedDiff(patchText);
+  const selectable = !!onHunkSelectionChange;
 
   if (!files.length) {
     return (
       <div className="flex items-center justify-center h-full text-sm text-muted-foreground py-12">
         No changes to display
       </div>
-    )
+    );
   }
 
   function toggleHunk(id: string) {
-    if (!onHunkSelectionChange) return
-    const next = new Set(selectedHunkIds || [])
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    onHunkSelectionChange(next)
+    if (!onHunkSelectionChange) return;
+    const next = new Set(selectedHunkIds || []);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onHunkSelectionChange(next);
   }
 
   function toggleFileHunks(file: DiffFile, checked: boolean) {
-    if (!onHunkSelectionChange) return
-    const next = new Set(selectedHunkIds || [])
+    if (!onHunkSelectionChange) return;
+    const next = new Set(selectedHunkIds || []);
     for (const h of file.hunks) {
-      if (checked) next.add(h.id)
-      else next.delete(h.id)
+      if (checked) next.add(h.id);
+      else next.delete(h.id);
     }
-    onHunkSelectionChange(next)
+    onHunkSelectionChange(next);
   }
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
       {files.map((file, idx) => {
-        const stats = diffFileStats(file)
-        const Icon = file.isNew ? FilePlus : file.isDeleted ? FileMinus : FileEdit
-        const fileHunkIds = file.hunks.map((h) => h.id)
+        const stats = diffFileStats(file);
+        const Icon = file.isNew ? FilePlus : file.isDeleted ? FileMinus : FileEdit;
+        const fileHunkIds = file.hunks.map((h) => h.id);
         const allFileHunksSelected =
-          fileHunkIds.length > 0 && fileHunkIds.every((id) => selectedHunkIds?.has(id))
-        const someFileHunksSelected = fileHunkIds.some((id) => selectedHunkIds?.has(id))
+          fileHunkIds.length > 0 && fileHunkIds.every((id) => selectedHunkIds?.has(id));
+        const someFileHunksSelected = fileHunkIds.some((id) => selectedHunkIds?.has(id));
 
         return (
           <div key={idx} className="rounded-md border overflow-hidden">
             <div className="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b text-xs font-mono">
               {selectable && !file.isBinary && (
                 <Checkbox
-                  checked={allFileHunksSelected ? true : someFileHunksSelected ? 'indeterminate' : false}
+                  checked={
+                    allFileHunksSelected ? true : someFileHunksSelected ? 'indeterminate' : false
+                  }
                   onCheckedChange={(c) => toggleFileHunks(file, !!c)}
                   title="Select/deselect all hunks in this file"
                 />
@@ -85,7 +82,9 @@ export function DiffViewer({
               <span className="text-[var(--diff-del-fg)] shrink-0">-{stats.removed}</span>
             </div>
             {file.isBinary ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground font-mono">Binary file not shown</div>
+              <div className="px-3 py-4 text-xs text-muted-foreground font-mono">
+                Binary file not shown
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-xs font-mono">
@@ -152,8 +151,8 @@ export function DiffViewer({
               </div>
             )}
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

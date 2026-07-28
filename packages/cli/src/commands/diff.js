@@ -76,7 +76,10 @@ export function registerDiffCommand(program) {
         if (opts.save) {
           const name = typeof opts.save === 'string' ? opts.save : undefined;
           const entry = await savePatch(project.id, { name, scope, filePaths, patchText, stats });
-          console.log(chalk.green('✔'), `Saved patch ${chalk.bold(entry.name)} ${chalk.dim(`(${entry.id})`)}`);
+          console.log(
+            chalk.green('✔'),
+            `Saved patch ${chalk.bold(entry.name)} ${chalk.dim(`(${entry.id})`)}`
+          );
         }
 
         if (stats?.length) {

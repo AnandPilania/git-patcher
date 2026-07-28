@@ -41,12 +41,6 @@ async function assertGitRepo(absPath) {
   if (!isRepo) throw new NotAGitRepoError(absPath);
 }
 
-/**
- * Register a project (a git repo directory) for isolated tracking.
- * Each project gets its own storage namespace under ~/.git-patcher/projects/<id>
- * so patches/history from one project never leak into another, even if
- * two projects share a display name.
- */
 export async function registerProject(dirPath, { name } = {}) {
   const absPath = path.resolve(dirPath);
   await assertGitRepo(absPath);
@@ -64,6 +58,7 @@ export async function registerProject(dirPath, { name } = {}) {
     id,
     path: absPath,
     name: name || existing?.name || path.basename(absPath),
+    webhookUrl: existing?.webhookUrl || null,
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -119,6 +114,37 @@ export async function renameProject(id, newName) {
   await saveRegistry(registry);
   await writeJson(projectMetaFile(id), project);
   return project;
+}
+
+export async function setWebhookUrl(id, webhookUrl) {
+  const registry = await loadRegistry();
+  const project = registry.projects[id];
+  if (!project) throw new ProjectNotFoundError(id);
+  project.webhookUrl = webhookUrl ? webhookUrl.trim() : null;
+  project.updatedAt = new Date().toISOString();
+  registry.projects[id] = project;
+  await saveRegistry(registry);
+  await writeJson(projectMetaFile(id), project);
+  return project;
+}
+
+export async function notifyWebhook(project, event) {
+  if (!project?.webhookUrl) return;
+
+  try {
+    await fetch(project.webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectId: project.id,
+        projectName: project.name,
+        ...event,
+        timestamp: new Date().toISOString(),
+      }),
+    });
+  } catch {
+    // Notification failures are non-fatal by design; nothing to surface here.
+  }
 }
 
 export { PROJECTS_DIR };
